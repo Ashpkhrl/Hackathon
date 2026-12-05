@@ -1,0 +1,63 @@
+from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi.responses import Response
+from fastapi.middleware.cors import CORSMiddleware
+
+
+from protection import protect_bytes
+
+
+app = FastAPI(title="PhotoShield API")
+
+
+# CORS Configuration
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+
+@app.get("/")
+def home():
+    return {"message": "PhotoShield API is running!"}
+
+
+
+@app.post("/protect")
+def protect_image(
+    file: UploadFile = File(...),
+    mode: str = "light",
+):
+    if mode not in ("light", "vae", "auto"):
+        raise HTTPException(status_code=400, detail="Invalid mode")
+
+
+    try:
+        image_data = file.file.read()
+
+
+        if not image_data:
+            raise HTTPException(status_code=400, detail="Empty file")
+
+
+        result = protect_bytes(image_data, mode=mode)
+
+
+        return Response(
+            content=result,
+            media_type="image/png",
+            headers={
+                "Content-Disposition": 'attachment; filename="protected.png"'
+            },
+        )
+
+
+    except HTTPException:
+        raise
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
