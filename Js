@@ -29,7 +29,7 @@
   };
 
 
-  // DOM References
+
   const el = {
     dropZone: document.getElementById("dropZone"),
     fileInput: document.getElementById("fileInput"),
@@ -41,8 +41,6 @@
     algorithmDesc: document.getElementById("algorithmDesc"),
     intensitySlider: document.getElementById("intensitySlider"),
     intensityVal: document.getElementById("intensityVal"),
-    scaleSelect: document.getElementById("scaleSelect"),
-    scaleDesc: document.getElementById("scaleDesc"),
     chromaticShiftToggle: document.getElementById("chromaticShiftToggle"),
 
 
@@ -80,15 +78,6 @@
     toast: document.getElementById("toast"),
 
 
-    aiPromptInput: document.getElementById("aiPromptInput"),
-    runTestBtn: document.getElementById("runTestBtn"),
-    testModeBadge: document.getElementById("testModeBadge"),
-    testResultsGrid: document.getElementById("testResultsGrid"),
-    unprotectedAiCanvas: document.getElementById("unprotectedAiCanvas"),
-    protectedAiCanvas: document.getElementById("protectedAiCanvas"),
-    protectedResultNote: document.getElementById("protectedResultNote"),
-
-
     apiConfigBtn: document.getElementById("apiConfigBtn"),
     apiStatusDot: document.getElementById("apiStatusDot"),
     apiStatusLabel: document.getElementById("apiStatusLabel"),
@@ -101,17 +90,15 @@
   };
 
 
-  // --- Initialization ---
+
   function init() {
     syncApiStatus();
     bindEvents();
     updateIntensityLabel();
-    updateScaleLabel();
   }
 
 
   function bindEvents() {
-    // Upload & Drop
     el.dropZone.addEventListener("click", () => el.fileInput.click());
     el.dropZone.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") {
@@ -154,7 +141,6 @@
     });
 
 
-    // Quick Presets
     el.presetBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
         const preset = PRESETS[btn.dataset.preset];
@@ -163,16 +149,13 @@
         el.algorithmSelect.value = preset.method;
         el.algorithmDesc.textContent = ALGORITHM_DESCRIPTIONS[preset.method];
         el.intensitySlider.value = String(preset.intensity);
-        el.scaleSelect.value = ;
         el.chromaticShiftToggle.checked = preset.chromatic;
         updateIntensityLabel();
-        updateScaleLabel();
         if (state.originalImageData) applyShield();
       });
     });
 
 
-    // Controls
     const clearActivePreset = () =>
       el.presetBtns.forEach((b) => b.classList.remove("active"));
 
@@ -187,10 +170,6 @@
       clearActivePreset();
       updateIntensityLabel();
     });
-    el.scaleSelect.addEventListener("change", () => {
-      clearActivePreset();
-      updateScaleLabel();
-    });
     el.chromaticShiftToggle.addEventListener("change", clearActivePreset);
 
 
@@ -199,7 +178,7 @@
     el.resetBtn.addEventListener("click", resetProtected);
 
 
-    // Tabs
+
     el.tabBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
         state.activeView = btn.dataset.view;
@@ -213,7 +192,6 @@
     });
 
 
-    // Split Compare Drag & Slider
     el.splitRange.addEventListener("input", (e) => {
       setSplitPosition(Number(e.target.value));
     });
@@ -241,11 +219,7 @@
     });
 
 
-    // AI Stress Test
-    el.runTestBtn.addEventListener("click", runAiStressTest);
 
-
-    // API Modal
     el.apiConfigBtn.addEventListener("click", openApiModal);
     el.closeModalBtn.addEventListener("click", closeApiModal);
     el.modalBackdrop.addEventListener("click", closeApiModal);
@@ -281,19 +255,10 @@
   }
 
 
-  function updateScaleLabel() {
-    const scale = el.scaleSelect.value;
-    el.scaleDesc.textContent = `${scale}px grid`;
-  }
-
-
   function syncApiStatus() {
     const hasBackend = Boolean(state.backendUrl);
     el.apiStatusDot.classList.toggle("remote", hasBackend);
     el.apiStatusLabel.textContent = hasBackend ? "API Connected" : "Local Mode";
-    el.testModeBadge.textContent = hasBackend ? "Remote Diffusion API" : "Local Preview Mode";
-    el.testModeBadge.classList.toggle("badge-live", hasBackend);
-    el.testModeBadge.classList.toggle("badge-warn", !hasBackend);
   }
 
 
@@ -308,7 +273,7 @@
   }
 
 
-  // --- Image Loading ---
+
   function loadImageFile(file) {
     const reader = new FileReader();
     reader.onload = (event) => {
@@ -329,32 +294,29 @@
     const ctx = offscreen.getContext("2d");
 
 
-    // Studio backdrop (Warm espresso-taupe & sage/gold rim lights)
     const bgGrad = ctx.createLinearGradient(0, 0, w, h);
-    bgGrad.addColorStop(0, "#2f2a28");
-    bgGrad.addColorStop(0.55, "#47403d");
-    bgGrad.addColorStop(1, "#221f1e");
+    bgGrad.addColorStop(0, "#161026");
+    bgGrad.addColorStop(0.55, "#221a38");
+    bgGrad.addColorStop(1, "#0f0b1a");
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, w, h);
 
 
-    // Soft studio rim lights
     const leftLight = ctx.createRadialGradient(140, 140, 10, 140, 140, 220);
-    leftLight.addColorStop(0, "rgba(150, 194, 174, 0.36)");
-    leftLight.addColorStop(1, "rgba(150, 194, 174, 0)");
+    leftLight.addColorStop(0, "rgba(95, 184, 184, 0.36)");
+    leftLight.addColorStop(1, "rgba(95, 184, 184, 0)");
     ctx.fillStyle = leftLight;
     ctx.fillRect(0, 0, w, h);
 
 
     const rightLight = ctx.createRadialGradient(500, 200, 10, 500, 200, 210);
-    rightLight.addColorStop(0, "rgba(223, 200, 122, 0.3)");
-    rightLight.addColorStop(1, "rgba(223, 200, 122, 0)");
+    rightLight.addColorStop(0, "rgba(237, 213, 184, 0.3)");
+    rightLight.addColorStop(1, "rgba(237, 213, 184, 0)");
     ctx.fillStyle = rightLight;
     ctx.fillRect(0, 0, w, h);
 
 
-    // Shoulders & jacket
-    ctx.fillStyle = "#3b3533";
+    ctx.fillStyle = "#1c5764";
     ctx.beginPath();
     ctx.moveTo(150, 480);
     ctx.quadraticCurveTo(200, 345, 320, 345);
@@ -363,8 +325,7 @@
     ctx.fill();
 
 
-    // Collar highlight
-    ctx.strokeStyle = "#96c2ae";
+    ctx.strokeStyle = "#edd5b8";
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.moveTo(255, 360);
@@ -373,19 +334,19 @@
     ctx.stroke();
 
 
-    // Neck
+
     ctx.fillStyle = "#d9a07e";
     ctx.fillRect(288, 285, 64, 72);
 
 
-    // Hair back
+
     ctx.fillStyle = "#161925";
     ctx.beginPath();
     ctx.ellipse(320, 188, 92, 106, 0, 0, Math.PI * 2);
     ctx.fill();
 
 
-    // Face
+
     const skinGrad = ctx.createLinearGradient(255, 130, 385, 290);
     skinGrad.addColorStop(0, "#f2c3a4");
     skinGrad.addColorStop(1, "#cf916e");
@@ -395,7 +356,6 @@
     ctx.fill();
 
 
-    // Hair bangs
     ctx.fillStyle = "#161925";
     ctx.beginPath();
     ctx.moveTo(246, 195);
@@ -406,7 +366,6 @@
     ctx.fill();
 
 
-    // Eyes & Eyebrows
     ctx.fillStyle = "#0f172a";
     ctx.beginPath();
     ctx.ellipse(290, 204, 10, 6, 0, 0, Math.PI * 2);
@@ -432,7 +391,6 @@
     ctx.stroke();
 
 
-    // Nose & Smile
     ctx.strokeStyle = "#b57452";
     ctx.lineWidth = 2.5;
     ctx.beginPath();
@@ -450,8 +408,7 @@
     ctx.stroke();
 
 
-    // Glasses frame (tests high-contrast edge preservation)
-    ctx.strokeStyle = "#b8a37e";
+    ctx.strokeStyle = "#cfa98c";
     ctx.lineWidth = 2.5;
     ctx.strokeRect(270, 192, 40, 24);
     ctx.strokeRect(330, 192, 40, 24);
@@ -496,8 +453,6 @@
       el.originalSideCanvas,
       el.protectedSideCanvas,
       el.diffCanvas,
-      el.unprotectedAiCanvas,
-      el.protectedAiCanvas,
     ].forEach((canvas) => {
       canvas.width = w;
       canvas.height = h;
@@ -508,8 +463,6 @@
     el.applyShieldBtn.disabled = false;
     el.resetBtn.disabled = false;
     el.downloadBtn.disabled = true;
-    el.runTestBtn.disabled = true;
-    el.testResultsGrid.classList.add("hidden");
 
 
     renderCanvases();
@@ -519,7 +472,7 @@
   }
 
 
-  // --- Pixel Shield Algorithms ---
+
   async function applyShield() {
     if (!state.originalImageData) return;
 
@@ -590,22 +543,22 @@
 
   function applyLocalCloak() {
     const { width: w, height: h, originalImageData } = state;
-    const src = ;
+    const src = originalImageData.data;
     const out = new Uint8ClampedArray(src);
 
 
     const method = el.algorithmSelect.value;
-    const intensity = Number(el.intensitySlider.value) / 100; // 0.05..0.95
-    const scale = Number(el.scaleSelect.value); // 1, 2, 4
+    const intensity = Number(el.intensitySlider.value) / 100;
+    const scale = 2;
     const chromaticShift = el.chromaticShiftToggle.checked;
 
 
-    // Precompute luminance & Sobel edge strength map if needed
+
     const needsEdges = method === "edge" || method === "hybrid";
     const edgeMap = needsEdges ? computeSobelEdges(src, w, h) : null;
 
 
-    const maxAmplitude = 8 + intensity * 38; // max pixel delta
+    const maxAmplitude = 8 + intensity * 38; 
 
 
     for (let y = 0; y < h; y++) {
@@ -615,14 +568,11 @@
         const idx = (y * w + x) * 4;
 
 
-        // Multi-frequency deterministic adversarial wave + checkerboard phase
         const checker = ((sx + sy) & 1) === 0 ? 1 : -1;
         const wave1 = Math.sin(sx * 0.85 + sy * 0.55);
         const wave2 = Math.cos(sx * 0.42 - sy * 0.93);
         const phasePattern = 0.52 * checker + 0.28 * wave1 + 0.2 * wave2;
 
-
-        // Weight factor based on selected method
         let weight = 1;
         if (method === "edge") {
           const edgeStrength = edgeMap[y * w + x];
@@ -636,13 +586,10 @@
         const delta = phasePattern * maxAmplitude * weight;
 
 
-        // Asymmetric channel signs disrupt RGB feature correlations
         let r = src[idx] + delta * 1.05;
         let g = src[idx + 1] - delta * 0.92;
         let b = src[idx + 2] + delta * 1.12;
 
-
-        // Optional subtle RGB chromatic micro-shift
         if (chromaticShift) {
           const shiftPx = intensity > 0.5 ? 2 : 1;
           const xLeft = Math.max(0, x - shiftPx);
@@ -707,7 +654,6 @@
     renderDiffHeatmap();
     updateMetrics(elapsedMs);
     el.downloadBtn.disabled = false;
-    el.runTestBtn.disabled = false;
   }
 
 
@@ -722,12 +668,9 @@
     renderDiffHeatmap();
     resetMetrics();
     el.downloadBtn.disabled = true;
-    el.runTestBtn.disabled = true;
-    el.testResultsGrid.classList.add("hidden");
   }
 
 
-  // --- Rendering & Visual Inspection ---
   function renderStageVisibility() {
     const hasImage = Boolean(state.originalImageData);
     el.emptyStage.classList.toggle("hidden", hasImage);
@@ -750,8 +693,8 @@
   function renderDiffHeatmap() {
     if (!state.originalImageData || !state.protectedImageData) return;
     const { width: w, height: h } = state;
-    const orig = ;
-    const prot = ;
+    const orig = state.originalImageData.data;
+    const prot = state.protectedImageData.data;
     const diffOut = new Uint8ClampedArray(orig.length);
 
 
@@ -763,10 +706,9 @@
       const amp = Math.min(255, avg * 12);
 
 
-      // Warm sage-to-gold thermal scale matching Palette 4
-      diffOut[i] = clampByte(amp * 0.65 + (amp > 120 ? (amp - 120) * 0.9 : 0));
-      diffOut[i + 1] = clampByte(amp * 0.92);
-      diffOut[i + 2] = clampByte(amp * 0.68);
+      diffOut[i] = clampByte(amp * 0.36 + (amp > 100 ? (amp - 100) * 1.05 : 0));
+      diffOut[i + 1] = clampByte(amp * 0.84);
+      diffOut[i + 2] = clampByte(amp * 0.78);
       diffOut[i + 3] = 255;
     }
 
@@ -783,8 +725,8 @@
 
 
   function updateMetrics(elapsedMs) {
-    const orig = ;
-    const prot = ;
+    const orig = state.originalImageData.data;
+    const prot = state.protectedImageData.data;
     const totalChannels = (orig.length / 4) * 3;
 
 
@@ -832,145 +774,6 @@
       "Original photo restored. Click Apply Pixel Shield to protect it again.";
   }
 
-
-  // --- AI Stress Test (Remote API or Local Simulation) ---
-  async function runAiStressTest() {
-    if (!state.originalImageData || !state.protectedImageData) return;
-
-
-    el.runTestBtn.disabled = true;
-    el.runTestBtn.textContent = "Generating Comparison...";
-
-
-    try {
-      if (state.backendUrl) {
-        await runRemoteStressTest();
-      } else {
-        runLocalStressTestPreview();
-      }
-      el.testResultsGrid.classList.remove("hidden");
-    } catch (err) {
-      alert(`AI test failed: ${err.message}`);
-    } finally {
-      el.runTestBtn.disabled = false;
-      el.runTestBtn.textContent = "Run AI Stress Test";
-    }
-  }
-
-
-  async function runRemoteStressTest() {
-    const origBlob = await imageDataToBlob(state.originalImageData);
-    const protBlob = await imageDataToBlob(state.protectedImageData);
-
-
-    const form = new FormData();
-    form.append("original", origBlob, "original.png");
-    form.append("protected", protBlob, "protected.png");
-    form.append("prompt", el.aiPromptInput.value.trim());
-
-
-    const res = await fetch(`${state.backendUrl}/test-generate`, {
-      method: "POST",
-      body: form,
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-
-    const data = await res.json();
-    await Promise.all([
-      drawUrlToCanvas(data.original_output, el.unprotectedAiCanvas),
-      drawUrlToCanvas(data.protected_output, el.protectedAiCanvas),
-    ]);
-    el.protectedResultNote.textContent =
-      "Live backend output: adversarial perturbation disrupted diffusion reconstruction.";
-  }
-
-
-  function runLocalStressTestPreview() {
-    const { width: w, height: h, originalImageData, protectedImageData } = state;
-    const orig = ;
-    const prot = ;
-
-
-    // 1. Clean stylized output for unprotected image (neon studio lighting simulation)
-    const cleanOut = new Uint8ClampedArray(orig.length);
-    for (let y = 0; y < h; y++) {
-      const tintShift = y / h;
-      for (let x = 0; x < w; x++) {
-        const i = (y * w + x) * 4;
-        const nx = x / w;
-        cleanOut[i] = clampByte(orig[i] * 1.05 + nx * 28);
-        cleanOut[i + 1] = clampByte(orig[i + 1] * 0.98 + (1 - tintShift) * 20);
-        cleanOut[i + 2] = clampByte(orig[i + 2] * 1.14 + tintShift * 34);
-        cleanOut[i + 3] = 255;
-      }
-    }
-    putData(el.unprotectedAiCanvas, new ImageData(cleanOut, w, h));
-
-
-    // 2. Patch-disrupted output driven by actual pixel delta energy
-    const disruptedOut = new Uint8ClampedArray(cleanOut);
-    const intensity = Number(el.intensitySlider.value) / 100;
-    const patchSize = Math.max(8, Math.round(10 + intensity * 14));
-
-
-    for (let py = 0; py < h; py += patchSize) {
-      for (let px = 0; px < w; px += patchSize) {
-        // Measure perturbation energy inside this latent patch
-        let patchDelta = 0;
-        let count = 0;
-        for (let dy = 0; dy < patchSize && py + dy < h; dy += 2) {
-          for (let dx = 0; dx < patchSize && px + dx < w; dx += 2) {
-            const i = ((py + dy) * w + (px + dx)) * 4;
-            patchDelta +=
-              Math.abs(prot[i] - orig[i]) +
-              Math.abs(prot[i + 1] - orig[i + 1]) +
-              Math.abs(prot[i + 2] - orig[i + 2]);
-            count += 3;
-          }
-        }
-        const avgPatchEnergy = count ? patchDelta / count : 0;
-        if (avgPatchEnergy < 1.2) continue;
-
-
-        // Deterministic pseudo-random patch warp + chromatic split
-        const seed = Math.sin(px * 12.9898 + py * 78.233) * 43758.5453;
-        const frac = seed - Math.floor(seed);
-        const warpX = Math.round((frac - 0.5) * (8 + avgPatchEnergy * 2.1));
-        const warpY = Math.round((Math.cos(seed) * 0.5) * (6 + avgPatchEnergy * 1.8));
-        const invertTint = frac > 0.62;
-
-
-        for (let dy = 0; dy < patchSize && py + dy < h; dy++) {
-          for (let dx = 0; dx < patchSize && px + dx < w; dx++) {
-            const dstI = ((py + dy) * w + (px + dx)) * 4;
-            const sx = Math.max(0, Math.min(w - 1, px + dx + warpX));
-            const sy = Math.max(0, Math.min(h - 1, py + dy + warpY));
-            const srcI = (sy * w + sx) * 4;
-
-
-            if (invertTint) {
-              disruptedOut[dstI] = clampByte(255 - cleanOut[srcI] * 0.75);
-              disruptedOut[dstI + 1] = clampByte(cleanOut[srcI + 2] * 1.15);
-              disruptedOut[dstI + 2] = clampByte(cleanOut[srcI + 1] * 0.85);
-            } else {
-              disruptedOut[dstI] = clampByte(cleanOut[srcI + 2] + avgPatchEnergy * 3.5);
-              disruptedOut[dstI + 1] = clampByte(cleanOut[srcI] * 0.72);
-              disruptedOut[dstI + 2] = clampByte(cleanOut[srcI + 1] + 35);
-            }
-          }
-        }
-      }
-    }
-
-
-    putData(el.protectedAiCanvas, new ImageData(disruptedOut, w, h));
-    el.protectedResultNote.textContent =
-      "Local simulation: patch distortion scales directly with your shield perturbation energy.";
-  }
-
-
-  // --- Utilities ---
   function downloadProtectedImage() {
     if (!state.protectedImageData) return;
     const link = document.createElement("a");
@@ -1010,22 +813,6 @@
     tmp.height = imageData.height;
     tmp.getContext("2d").putImageData(imageData, 0, 0);
     return new Promise((resolve) => tmp.toBlob(resolve, "image/png"));
-  }
-
-
-  function drawUrlToCanvas(url, canvas) {
-    return new Promise((resolve, reject) => {
-      const img = new Image();
-      img.crossOrigin = "anonymous";
-      img.onload = () => {
-        const ctx = canvas.getContext("2d");
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve();
-      };
-      img.onerror = reject;
-      img.src = url;
-    });
   }
 
 
