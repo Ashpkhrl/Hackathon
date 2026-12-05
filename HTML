@@ -1,11 +1,402 @@
-<!doctype html>
-<html lang="en" data-theme="night">
-  <head>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
-    />
-  </head>
-  </body>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LensLock</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#top" class="brand" aria-label="LensLock Home">
+        <img src="assets/logo.jpg" alt="LensLock Logo" class="brand-logo" />
+        <div class="brand-text">
+          <span class="brand-name">LensLock</span>
+          <span class="brand-sub"></span>
+        </div>
+      </a>
+
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#top">Overview</a>
+        <a href="#about">About Us</a>
+        <a href="#studio">Studio</a>
+      </nav>
+
+
+      <div class="topbar-actions">
+        <button id="loadSampleBtn" class="btn btn-secondary btn-sm" type="button">
+          Load Sample
+        </button>
+        <button id="apiConfigBtn" class="btn btn-ghost btn-sm" type="button">
+          <span class="status-dot" id="apiStatusDot"></span>
+          <span id="apiStatusLabel">Local Mode</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+
+  <section id="top" class="hero-section">
+    <div class="hero-inner">
+      <div class="hero-emblem-wrap">
+        <img
+          src="assets/logo.jpg"
+          alt="LensLock logo"
+          class="hero-emblem"
+        />
+      </div>
+
+
+      <p class="hero-eyebrow">LensLock · Hackathon Edition</p>
+      <h1 class="hero-title">
+        Your Photos. Your Privacy.
+         <br />
+        <span>Natural to the eye.</span>
+      </h1>
+      <p class="hero-tagline">
+        
+
+
+Harder for AI to misuse.
+Protect your portraits, artwork, and personal moments with subtle image protection before sharing them online. Keep your photos personal and your privacy in your hands.
+      </p>
+
+
+      <div class="hero-cta-row">
+        <a href="#studio" class="btn btn-primary btn-lg">Protect a Photo</a>
+        <a href="#about" class="btn btn-outline btn-lg">About Us</a>
+      </div>
+
+
+      <div class="hero-specs" aria-label="Key capabilities">
+        <span><strong>01</strong> Gentle Edge Perturbation</span>
+        <span class="spec-sep" aria-hidden="true">·</span>
+        <span><strong>02</strong> Private Browser Processing</span>
+        <span class="spec-sep" aria-hidden="true">·</span>
+        <span><strong>03</strong> Plain-Language Quality Check</span>
+      </div>
+    </div>
+  </section>
+
+
+  <section id="about" class="about-section">
+    <div class="section-container">
+      <div class="section-intro">
+        <p class="section-eyebrow">About Us</p>
+        <h2 class="section-title">Technology that respects the person behind the lens.</h2>
+        <p class="section-lead">
+          We are a high-school hackathon team building approachable privacy tools for creators,
+          friends, and students. Because anyone can now feed a shared photo into an AI image
+          generator and alter it without permission, we wanted a easy, one-click way to guard your
+        photos—without ruining how they look to the people you share them with.
+        </p>
+      </div>
+
+
+      <div class="bento-grid">
+        <article class="bento-card bento-sage">
+          <span class="bento-tag tag-sage">The Aperture</span>
+          <h3>Protects the details that matter.</h3>
+          <p>
+          Instead of covering your entire photo with harsh noise, LensLock detects important edges and details, then adds subtle protection where AI models focus most.
+          </p>
+        </article>
+
+
+        <article class="bento-card bento-espresso">
+          <span class="bento-tag tag-gold">The Shield Core</span>
+          <h3>Looks natural to people. Harder for AI to read.</h3>
+          <p>
+          LensLock uses subtle RGB color shifts and changes in image patterns to keep your photos looking natural while making it harder for AI tools to detect and copy their details.
+          </p>
+        </article>
+
+
+        <article class="bento-card bento-ivory">
+          <span class="bento-tag tag-gold-dark">Your Control</span>
+          <h3>Privacy Without Borders</h3>
+          <p>
+            
+
+Everyone deserves control over their photos and digital identity. With an estimated 8 million deepfakes shared in 2025, LensLock helps protect your images from unwanted AI manipulation and misuse.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+
+  <main id="studio" class="studio-section">
+    <div class="section-container">
+      <div class="studio-heading">
+        <div>
+          <p class="section-eyebrow">Interactive Studio</p>
+          <h2 class="section-title-sm">Protect, preview, and test your images.</h2>
+        </div>
+        <div class="pipeline-steps" aria-label="Workflow steps">
+          <div class="pipe-step">
+            <span class="pipe-num">01</span>
+            <span>Upload</span>
+          </div>
+          <span class="pipe-arrow" aria-hidden="true">→</span>
+          <div class="pipe-step">
+            <span class="pipe-num">02</span>
+            <span>Protect</span>
+          </div>
+          <span class="pipe-arrow" aria-hidden="true">→</span>
+          <div class="pipe-step">
+            <span class="pipe-num">03</span>
+            <span>Verify</span>
+          </div>
+        </div>
+      </div>
+
+
+      <div class="workspace-grid">
+
+        <aside class="panel controls-panel">
+          <div class="panel-header">
+            <h3>1. Upload &amp; Shield Settings</h3>
+            <span class="badge" id="imageDimBadge">No image</span>
+          </div>
+
+
+          <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Upload photo">
+            <input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp" hidden />
+            <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+            <p class="drop-title">Drop an image here or <span>browse</span></p>
+            <p class="drop-hint">PNG, JPG, or WebP · Stays private on your device</p>
+          </div>
+
+
+
+          <div class="control-group">
+            <label>Preset Levels</label>
+            <div class="preset-row" role="group" aria-label="Protection presets">
+              <button type="button" class="preset-chip" data-preset="portrait">
+                Light
+              </button>
+              <button type="button" class="preset-chip active" data-preset="social">
+                Moderate
+              </button>
+              <button type="button" class="preset-chip" data-preset="artwork">
+                Strong
+              </button>
+            </div>
+          </div>
+
+
+          <div class="control-group">
+            <label for="algorithmSelect">Protection Style</label>
+            <select id="algorithmSelect">
+              <option value="hybrid">Smart Protection (Recommended)</option>
+              <option value="edge">Focused Image Protection</option>
+              <option value="frequency">Advanced Pattern Shifting</option>
+            </select>
+            <p class="field-help" id="algorithmDesc">
+              Combines Sobel edge-contour noise, RGB chromatic micro-shifts, and high-frequency grid disruption.
+            </p>
+          </div>
+
+
+          <div class="control-group">
+            <div class="label-row">
+              <label for="intensitySlider">Shield Intensity</label>
+              <span class="mono-val" id="intensityVal">35% · Balanced</span>
+            </div>
+            <input id="intensitySlider" type="range" min="5" max="95" value="35" />
+            <div class="range-ticks">
+              <span>Stealth</span>
+              <span>Balanced</span>
+              <span>Aggressive</span>
+            </div>
+          </div>
+
+
+          <label class="toggle-row">
+            <input id="chromaticShiftToggle" type="checkbox" checked />
+            <span>Enable subtle RGB channel phase-shift</span>
+          </label>
+
+
+          <div class="action-stack">
+            <button id="applyShieldBtn" class="btn btn-primary" type="button" disabled>
+              Apply Pixel Shield
+            </button>
+            <div class="secondary-actions">
+              <button id="downloadBtn" class="btn btn-secondary" type="button" disabled>
+                Download PNG
+              </button>
+              <button id="resetBtn" class="btn btn-ghost" type="button" disabled>
+                Reset
+              </button>
+            </div>
+          </div>
+        </aside>
+
+
+        <section class="panel viewer-panel viewer-dark">
+          <div class="panel-header viewer-header">
+            <div>
+              <h3>2. Visual Inspection</h3>
+              <p class="panel-sub">Compare the original photo, cloaked output, and amplified pixel diff</p>
+            </div>
+            <div class="view-tabs" role="tablist" aria-label="Inspection modes">
+              <button class="tab-btn active" data-view="split" type="button" role="tab" aria-selected="true">
+                Split Compare
+              </button>
+              <button class="tab-btn" data-view="side" type="button" role="tab" aria-selected="false">
+                Side by Side
+              </button>
+              <button class="tab-btn" data-view="diff" type="button" role="tab" aria-selected="false">
+                Pixel Diff (12×)
+              </button>
+            </div>
+          </div>
+
+
+          <div id="emptyStage" class="empty-stage">
+            <p>
+              Upload a photo on the left or click <strong>Load Sample</strong> in the header to test LensLock.
+            </p>
+          </div>
+
+
+
+          <div id="splitStage" class="stage hidden">
+            <div class="split-container" id="splitContainer">
+              <canvas id="originalSplitCanvas" class="split-canvas"></canvas>
+              <div class="split-overlay" id="splitOverlay">
+                <canvas id="protectedSplitCanvas" class="split-canvas"></canvas>
+              </div>
+              <div class="split-divider" id="splitDivider">
+                <div class="split-handle" aria-hidden="true">⇄</div>
+              </div>
+              <span class="canvas-tag tag-left">Original</span>
+              <span class="canvas-tag tag-right">Protected</span>
+            </div>
+            <div class="split-slider-bar">
+              <label for="splitRange">Compare Slider</label>
+              <input id="splitRange" type="range" min="0" max="100" value="50" />
+            </div>
+          </div>
+
+
+          <div id="sideStage" class="stage hidden">
+            <div class="side-grid">
+              <div class="canvas-card">
+                <span class="canvas-label">Original Photo</span>
+                <canvas id="originalSideCanvas"></canvas>
+              </div>
+              <div class="canvas-card">
+                <span class="canvas-label protected">Protected Photo (Cloaked)</span>
+                <canvas id="protectedSideCanvas"></canvas>
+              </div>
+            </div>
+          </div>
+
+
+
+          <div id="diffStage" class="stage hidden">
+            <div class="diff-wrap">
+              <div class="canvas-card">
+                <span class="canvas-label diff">12× Amplified Perturbation Map</span>
+                <canvas id="diffCanvas"></canvas>
+              </div>
+              <p class="diff-caption">
+                Warm sage and gold highlights show where LensLock added protective noise. Dark areas remain virtually untouched.
+              </p>
+            </div>
+          </div>
+
+
+          <div class="verdict-strip" id="verdictStrip">
+            <span class="verdict-dot" aria-hidden="true"></span>
+            <span id="verdictText">Load or upload an image to view human-readability and shield strength.</span>
+          </div>
+
+
+
+          <div class="metrics-bar">
+            <div class="metric-box">
+              <span class="metric-label">Mean Pixel Delta</span>
+              <span class="metric-value" id="maeMetric">—</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Visual Quality (PSNR)</span>
+              <span class="metric-value" id="psnrMetric">—</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Disruption Score</span>
+              <span class="metric-value" id="disruptionMetric">—</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Processing Time</span>
+              <span class="metric-value" id="timeMetric">—</span>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <img src="assets/logo.jpg" alt="" class="footer-logo" aria-hidden="true" />
+        <span><strong>LensLock</strong> — Your photos. Untouchable by AI.</span>
+      </div>
+      <p class="footer-copy">Built for High-School Hackathon · Warmth-first client-side image cloaking</p>
+    </div>
+  </footer>
+
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+
+  <div id="apiModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="apiModalTitle">
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="apiModalTitle">Optional Adversarial Backend (Colab / FastAPI)</h3>
+        <button id="closeModalBtn" class="icon-btn" type="button" aria-label="Close modal">✕</button>
+      </div>
+      <p class="modal-desc">
+        By default, LensLock runs 100% locally in your browser. To connect a real GPU
+        PhotoGuard / Stable Diffusion encoder backend later, paste your API base URL below.
+      </p>
+      <div class="control-group">
+        <label for="backendUrlInput">Backend Base URL</label>
+        <input
+          id="backendUrlInput"
+          type="url"
+          placeholder="https://your-colab-tunnel.ngrok-free.app"
+        />
+        <p class="field-help">
+          Expected endpoint: <code>POST /protect</code> (returns PNG/base64).
+        </p>
+      </div>
+      <div class="modal-actions">
+        <button id="clearApiBtn" class="btn btn-ghost" type="button">Use Local Mode</button>
+        <button id="saveApiBtn" class="btn btn-primary" type="button">Save Endpoint</button>
+      </div>
+    </div>
+  </div>
+
+
+  <script src="app.js"></script>
+</body>
 </html>
