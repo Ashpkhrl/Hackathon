@@ -1,9 +1,35 @@
-from fastapi import FastAPI, File, HTTPException, UploadFile
+import os
+import threading
+import time
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, File, HTTPException, Query, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
 
-from protection import protect_bytes
+from protection import protect_bytes, warmup
 
-app = FastAPI(title="PhotoShield API")
+MAX_UPLOAD_BYTES = 15 * 1024 * 1024  # 15 MB
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Optional: PRELOAD_VAE=1 loads the model in the background at startup
+    if os.getenv("PRELOAD_VAE") == "1":
+        threading.Thread(target=warmup, daemon=True).start()
+    yield
+
+
+app = FastAPI(title="PhotoShield API", lifespan=lifespan)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # tighten to your frontend URL after the hackathon
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+    expose_headers=["Content-Disposition", "X-Process-Time"],
+)
 
 
 @app.get("/")
@@ -11,33 +37,56 @@ def home():
     return {"message": "PhotoShield API is running!"}
 
 
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
+
 @app.post("/protect")
 def protect_image(
     file: UploadFile = File(...),
-    mode: str = "light",
+    mode: str = Query("light", description="light | vae | auto"),
+    strength: float = Query(1.0, ge=0.1, le=3.0, description="light mode intensity"),
+    eps: float = Query(8.0, ge=1.0, le=16.0, description="vae max perturbation (/255 units)"),
+    steps: int = Query(15, ge=1, le=50, description="vae PGD iterations"),
+    work_size: int = Query(256, ge=128, le=512, description="vae working resolution"),
 ):
     if mode not in ("light", "vae", "auto"):
-        raise HTTPException(status_code=400, detail="Invalid mode")
+        raise HTTPException(status_code=400, detail="Invalid mode (use light, vae or auto)")
 
-    try:
-        image_data = file.file.read()
+    if file.content_type and not file.content_type.startswith("image/"):
+        raise HTTPException(status_code=400, detail="File must be an image")
 
-        if not image_data:
-            raise HTTPException(status_code=400, detail="Empty file")
-
-        result = protect_bytes(image_data, mode=mode)
-
-        return Response(
-            content=result,
-            media_type="image/png",
-            headers={
-                "Content-Disposition": 'attachment; filename="protected.png"'
-            },
+    image_data = file.file.read(MAX_UPLOAD_BYTES + 1)  # never read more than the cap
+    if not image_data:
+        raise HTTPException(status_code=400, detail="Empty file")
+    if len(image_data) > MAX_UPLOAD_BYTES:
+        raise HTTPException(
+            status_code=413, detail=f"File too large (max {MAX_UPLOAD_BYTES // (1024 * 1024)} MB)"
         )
 
-    except HTTPException:
-        raise
-    except ValueError as e:
+    t0 = time.perf_counter()
+    try:
+        result = protect_bytes(
+            image_data,
+            mode=mode,
+            strength=strength,
+            eps=eps / 255.0,
+            steps=steps,
+            work_size=work_size,
+        )
+    except ValueError as e:  # includes InvalidImageError (bad/corrupt/oversized image)
         raise HTTPException(status_code=400, detail=str(e))
+    except RuntimeError as e:  # e.g. vae requested but torch/diffusers missing
+        raise HTTPException(status_code=503, detail=str(e))
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=f"Processing failed: {e}")
+
+    return Response(
+        content=result,
+        media_type="image/png",
+        headers={
+            "Content-Disposition": 'attachment; filename="protected.png"',
+            "X-Process-Time": f"{time.perf_counter() - t0:.2f}s",
+        },
+    )
